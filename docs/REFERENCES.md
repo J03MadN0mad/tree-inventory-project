@@ -124,3 +124,6 @@ PBS video on our current understanding of Urban Heat Islands in the US, their en
 
 ### Esri — ArcGIS Pro and cloud storage (OneDrive / Google Drive)
 Esri's support article (last published June 2024) explains why Pro projects and file geodatabases should not be worked on inside cloud-synced folders and suggests zipping geodatabases before upload. Esri's current Pro documentation (3.8) describes OneDrive use only with administrator-enabled "protected access" (Pro 3.8+). [Support article](https://support.esri.com/en/technical-article/000025605) · [Pro documentation](https://doc.esri.com/en/arcgis-pro/latest/get-started/use-arcgis-pro-with-onedrive.html) **Informed:** the workspace location rule and Drive snapshot (zip) policy in `gis/arcgis_pro_workflow.md` Section 0 and `gis/README.md`.
+
+### Esri — Update existing point features based on new XY coordinates in ArcGIS Pro (KB 000034569)
+Esri's documented method for moving existing points to new coordinates stored in fields, using Calculate Field on the Shape field. [Esri KB](https://support.esri.com/en-us/knowledge-base/how-to-update-existing-point-features-based-on-new-xy-c-000034569) **Informed:** the batch coordinate-correction method in `gis/arcgis_pro_workflow.md` Section 4 (Method B).

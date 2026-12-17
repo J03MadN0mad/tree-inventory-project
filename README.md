@@ -2,7 +2,7 @@
 
 A from-scratch effort to bring any community college campus tree inventory to a spatially accurate, standardized, and stakeholder-ready state -- GPS workflow, field protocol, GIS system, and web map -- documented as it's built rather than after the fact, to support transparency, repeatability, and defensibility.
 
-🚧 **This project is in progress.** See [`PROJECT_STATUS.md`](./PROJECT_STATUS.md) for a current breakdown of what's done, underway, and still ahead. Nothing in this repo claims to be finished unless the status tracker says so. If you're picking this project up from someone else, treat `PROJECT_STATUS.md` -- *not this README* -- as the definitive word on where our tree inventory project actually stands. Once this pilot project is finished and the current project lead's service ends, this repo will serve as documentatiion for this project's continuation and as a reference for any community college that is interested in replicating this workflow.
+🚧 **This project is in progress.** See [`PROJECT_STATUS.md`](./PROJECT_STATUS.md) for a current breakdown of what's done, underway, and still ahead. Nothing in this repo claims to be finished unless the status tracker says so. If you're picking this project up from someone else, treat `PROJECT_STATUS.md` -- *not this README* -- as the definitive word on where our tree inventory project actually stands. Once this pilot project is finished and the current project lead's service ends, this repo will serve as documentation for this project's continuation and as a reference for any community college that is interested in replicating this workflow.
 
 ## Goals
 
@@ -21,11 +21,11 @@ A from-scratch effort to bring any community college campus tree inventory to a 
 | Running the ArcGIS Pro workflow | [`gis/arcgis_pro_workflow.md`](./gis/arcgis_pro_workflow.md) |
 | Understanding how raw data becomes GIS-ready | [`gis/database_development_workflow.md`](./gis/database_development_workflow.md) |
 | Running or supervising a field collection day | [`protocols/field_data_collection_protocol.md`](./protocols/field_data_collection_protocol.md) + [`protocols/gps_best_practices_cheat_sheet.md`](./protocols/gps_best_practices_cheat_sheet.md) |
-| Running the point validation script | [`scripts/point_validation_toolkit.py`](./scripts/point_validation_toolkit.py), guided by [`protocols/point_validation_SOP.md`](./protocols/point_validation_SOP.md) |
+| **script discontinued** Running point validation | guided by [`protocols/point_validation_SOP.md`](./protocols/point_validation_SOP.md) |
 | Looking for the reasoning or prior art behind a decision | [`docs/REFERENCES.md`](./docs/REFERENCES.md) |
 | Looking for the GIS project file or where the real spatial data lives | [`gis/README.md`](./gis/README.md) |
 | Looking for exported data or test data | [`data/README.md`](./data/README.md) |
-| Reconciling a new field collection into the mastersheet | [`gis/data_integration_checklist.md`](./gis/data_integration_checklist.md) |
+| Reconciling a new field collection into the authoritative feature class.| [`gis/data_integration_checklist.md`](./gis/data_integration_checklist.md) |
 | Contributing a change | [`CONTRIBUTING.md`](./CONTRIBUTING.md) |
 
 ## Repository layout
@@ -56,6 +56,10 @@ A from-scratch effort to bring any community college campus tree inventory to a 
 │
 ├── gis/
 │   ├── project/        ← .aprx / .lyrx files (lightweight, versionable — not the real data)
+    ├── .gitignore.
+    ├── arcgis_pro_workflow.md
+    ├── database_development_workflow.md
+    ├── Data_integration_checklist.md
 │   └── README.md       ← where the actual GIS data (geodatabase, imagery) actually lives
 │
 └── data/

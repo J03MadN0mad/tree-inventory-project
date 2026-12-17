@@ -4,11 +4,21 @@
 
 ## Purpose
 
-Use this checklist whenever a new field collection is incorporated into the Master dataset. Every incoming record must be matched, reconciled (comparing an incoming record against the existing Master dataset), flagged for verification, or intentionally excluded before it reaches the authoritative GIS layer (Master GIS -> **the authoritative feature class**) -- nothing gets in unaccounted for.
+Use this checklist whenever a new field collection is incorporated into the authoritative dataset. Every incoming record must be matched, reconciled (comparing an incoming record against the existing records in the authoritative feature class), flagged for verification, or intentionally excluded before it is loaded into that feature class -- nothing gets in unaccounted for.
 
-This is the practical step-by-step companion to [`gis/database_development_workflow.md`](./database_development_workflow.md)'s Section 2 (Data Staging) and Section 3 (Data Reconciliation) -- that document explains the *why* of the pipeline; this one (`data_integration_checklist.md`) is what you actually check off while doing it.
+This is the practical step-by-step companion to [`gis/database_development_workflow.md`](./database_development_workflow.md)'s Section 2 (Data Staging), Section 3 (Data Reconciliation), and Section 5 (Integration into GIS) -- that document explains the *why* of the pipeline; this one (`data_integration_checklist.md`) is what you actually check off while doing it.
 
-> **Core rule:** Do not delete questionable records simply because they conflict. Preserve the evidence in Historical or Working (preferably both; History if you are having trouble choosing), and only place the resolved record in Master GIS (**the authoritative feature class**).
+**Terms used in this checklist** (workspace: `C:\GIS\TreeInventory\`; see `gis/arcgis_pro_workflow.md` Section 0)
+
+| Term | Meaning | Where it lives |
+|---|---|---|
+| **Historical** | Raw archive of each field-day export, exactly as received | `01_raw` (read-only) |
+| **Working** | Active cleaning, comparison, and reconciliation | `02_clean` |
+| **Reconciled table** | The Working table once Sections 1-11 are complete, ready to load (the "Master tier" in `database_development_workflow.md` Section 2) | `02_clean` |
+| **Master GIS** | The authoritative WGS 84 feature class, the single source of truth | `03_gis\TreeInventory.gdb` (`TreePoints_WGS84`; final name set in Step 2 of the live workflow) |
+| **Export** | A dated snapshot generated *from* Master GIS; never edited | `04_exports` |
+
+> **Core rule:** Do not delete questionable records simply because they conflict. Preserve the evidence in Historical or Working (preferably both; Historical if you are having trouble choosing), and only place the resolved record in Master GIS.
 
 ---
 
@@ -16,15 +26,16 @@ This is the practical step-by-step companion to [`gis/database_development_workf
 
 **Before comparison:**
 
-- [ ] Preserve the original field-day export in Historical = 01_raw
-- [ ] Copy the new records into Working = 02_clean
+- [ ] Preserve the original field-day export in Historical (`01_raw`)
+- [ ] Copy the new records into Working (`02_clean`)
 - [ ] Match the Master GIS field names exactly
-- [ ] Confirm `Tree_ID` formatting matches whatever convention is actually resolved (see the flagged note above)
+- [ ] Keep `Tree_ID` and `Tag_ID` as **text**, never numbers (Excel strips or adds leading zeros and breaks IDs like `UT-001`)
+- [ ] Confirm Tree_ID matches the SCHEMA.md format (tagged 0001, untagged UT-001). A spreadsheet export may have stripped the zeros (1, 289): re-pad as text first (data-dictionary.md, Resolved conflict #3).
 - [ ] Confirm `Tag_ID` formatting
 - [ ] Confirm latitude/longitude are numeric
 - [ ] Confirm DBH and measurement fields contain numbers only
 - [ ] Confirm dates/times are valid
-- [ ] Do not overwrite the existing Master GIS dataset yet
+- [ ] Do not load anything into the Master GIS feature class yet
 
 ---
 
@@ -50,6 +61,9 @@ Sort `Tree_ID` smallest to largest. Look for any ID appearing more than once, or
 
 <details>
 <summary><strong>Why both Tag_ID and Tree_ID get checked, not just one</strong></summary>
+
+`Tag_ID` identifies the physical tree (the tag on the trunk); `Tree_ID` is the project's persistent record identity. The two can disagree: one tag number can appear under two different `Tree_ID`s (Case B below), or one `Tree_ID` can be logged twice (Case A below). Checking only one of them would miss one of those failures.
+
 </details>
 
 `Tag_ID` is the primary field-level reference for determining whether two records **may** represent the same physical tree -- a starting signal, not a final answer.
@@ -58,7 +72,7 @@ Sort `Tree_ID` smallest to largest. Look for any ID appearing more than once, or
 ```
 =COUNTIF($B:$B,B2)
 ```
-Flag any result greater than 1.
+Flag any result greater than 1.(ignore Tag_ID = "None")
 
 ---
 
@@ -91,7 +105,7 @@ The trickier case -- the same physical tag showing up under two different databa
 <details>
 <summary><strong>How this relates to the automated `Duplicate_Candidate` status</strong></summary>
 
-Case A above and the `Duplicate_Candidate` status (`SCHEMA.md`, `point_validation_toolkit.py`) are two different mechanisms, not competing ones. Case A is a **manual, confirmed** duplicate a human has already resolved during reconciliation -- by the time it's handled here, it's cleaned up directly, no `Status` flag needed going forward. `Duplicate_Candidate` is for the **automated, tentative** case -- the validation script flagging two points that are merely *close enough* to maybe be the same tree, without a human having confirmed anything yet. One is "we know, it's fixed." The other is "we're not sure, go check."
+Case A above and the `Duplicate_Candidate` status (`SCHEMA.md`) are two different mechanisms, not competing ones. Case A is a **manual, confirmed** duplicate a human has already resolved during reconciliation -- by the time it's handled here, it's cleaned up directly, no `Status` flag needed going forward. `Duplicate_Candidate` is for the **automated, tentative** case -- the automated duplicate check in ArcGIS Pro (Find Identical) flagging two points that are merely *close enough* to maybe be the same tree, without a human having confirmed anything yet. One is "we know, it's fixed." The other is "we're not sure, go check."
 
 </details>
 
@@ -106,7 +120,7 @@ If the same `Tag_ID` has different species recorded:
 - [ ] Add a note describing the conflict
 - [ ] Add the tree to the field-validation list
 
-*Example note format: "Tag_ID 1 -- Tree_ID 0001. Species conflict between historical and April observation. Field verification required."*
+*Example note format: "Tag_ID 1 -- Tree_ID 0001."*
 
 ---
 
@@ -128,16 +142,14 @@ These thresholds are project acceptance criteria, not a claim that the GPS measu
 
 ## 7. Identify New Trees
 
-If a `Tag_ID` does not exist in the existing Master dataset:
+If a `Tag_ID` does not exist in the Master GIS feature class:
 
 - [ ] Confirm it is genuinely a new tree
 - [ ] Assign appropriate `Tree_ID`
-- [ ] Assign `New_2025` *(see flag below — confirm this is still the correct value to use)*
+- [ ] Assign `New_2025` *(see open decision below)*
 - [ ] Check coordinates
 - [ ] Check species
 - [ ] Check for accidental duplicate tags
-
-> **⚠️ Flagged again, now for the third time in this repo's docs:** this checklist's original wording said *"Assign `New_2025` or the appropriate project-year status"* — which reads as an expectation that a `New_2026`, `New_2027`, etc. will eventually be needed. But `SCHEMA.md` currently defines `New_2025` as a fixed label meaning "new since the 2022 baseline," not a per-year rotating value. Three separate documents have now brushed up against this same ambiguity without it ever being explicitly settled. Worth actually deciding one way or the other before a tree gets logged as `New_2025` in, say, November 2026.
 
 ---
 
@@ -168,7 +180,7 @@ Every record should have a status that tells the next person what needs to happe
 | `New_2025` | Newly identified tree |
 | `Uncertain_Location` | Spatial position requires correction |
 | `Removed` | Confirmed no longer present |
-| `Duplicate_Candidate` | Automated flag from `point_validation_toolkit.py` -- human review required, never auto-deleted (not typically assigned during this manual checklist -- see Section 4's note above) |
+| `Duplicate_Candidate` | Automated flag from the ArcGIS Pro duplicate check (Find Identical) -- human review required, never auto-deleted (not typically assigned during this manual checklist -- see Section 4's note above) |
 
 ---
 
@@ -193,7 +205,7 @@ Before GIS import:
 
 ## 11. Final Working-Sheet QA
 
-Before moving records to Master GIS:
+Before loading records into Master GIS:
 
 - [ ] Duplicate `Tree_ID` review complete
 - [ ] Duplicate `Tag_ID` review complete
@@ -212,7 +224,9 @@ Before moving records to Master GIS:
 
 **Only after reconciliation, Master GIS should contain: one authoritative record per physical tree, correct `Tree_ID`, correct `Tag_ID` where known, best available coordinates, current attributes, appropriate `Status`, and documentation of any unresolved uncertainty.**
 
-**Do not:** delete historical evidence · guess conflicting species · move questionable GPS points without documentation · treat high-accuracy claims as field verification · overwrite the authoritative GIS layer without preserving the previous version.
+Load procedure: `gis/database_development_workflow.md` Section 5.
+
+**Do not:** delete historical evidence · guess conflicting species · move questionable GPS points without documentation · treat high-accuracy claims as field verification · overwrite the authoritative GIS layer without preserving the previous version (back up first: `gis/arcgis_pro_workflow.md` Section 4, rule 2).
 
 ---
 
@@ -220,14 +234,15 @@ Before moving records to Master GIS:
 
 After updating the Master GIS feature class -- this overlaps with `gis/arcgis_pro_workflow.md` Section 11 (Quality Control); same checks, this is the moment in the pipeline they actually happen:
 
-- [ ] Load the updated feature class into ArcGIS Pro
+- [ ] Open the updated feature class in ArcGIS Pro
+- [ ] Re-run `Project` to refresh the UTM working copy (`gis/arcgis_pro_workflow.md` Section 3)
 - [ ] Confirm all expected points appear
 - [ ] Check for points outside the campus boundary
 - [ ] Check obvious spatial outliers
 - [ ] Symbolize by `Status`
 - [ ] Compare against aerial imagery
 - [ ] Review high-uncertainty areas
-- [ ] Confirm the number of GIS records matches the reconciled Master dataset
+- [ ] Confirm the number of GIS records matches the reconciled table
 
 ---
 
@@ -245,7 +260,9 @@ Duplicates Removed:
 Conflicts Flagged:
 Trees Marked Uncertain_Location:
 Trees Marked Removed:
+Coordinate Corrections Applied:
 GIS Records After Update:
+Export Created (filename):
 Date Integrated:
 Reviewed By:
 ```
@@ -283,12 +300,10 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A[Raw Field Export] --> B["Historical<br/>(unchanged archive)"]
-    B --> C["Working<br/>(clean + compare + reconcile)"]
-    C --> D["Master GIS Table<br/>(authoritative attributes)"]
-    D --> E["ArcGIS Pro Feature Class<br/>(authoritative spatial dataset)"]
-    E --> F["Web Map / Analysis / Reporting"]
+    A[Raw Field Export] --> B["01_raw<br/>(unchanged archive)"]
+    B --> C["02_clean<br/>(clean + compare + reconcile)"]
+    C --> D["ArcGIS Pro Feature Class<br/>(authoritative)"]
+    D --> E["Web Map / Analysis / Reporting"]
+    D --> F["04_exports<br/>tree_inventory_YYYY-MM-DD.csv"]
+    F --> G["data/exports/<br/>(public tier, after review)"]
 ```
-
-This is the same pipeline `overview.md` is currently missing an explicit deliverable for (the "GIS system established" gap flagged a couple messages back) — this diagram is a ready-made answer if you want to reuse it there instead of, or alongside, the table row we drafted.
-(REMOVE THIS PARAGRAPH AFTER RESOLVED)

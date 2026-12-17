@@ -2,7 +2,7 @@
 
 **Campus Tree Inventory Project**
 
-> **Last verified:** 2026-11-12 · **ArcGIS Pro version:** 3.7.x *(replace `x` with the exact build shown on Project → About; see Section 0, Part C)*
+> **Last verified:** not yet (drafted 2026-12-17) · **ArcGIS Pro version:** 3.7.x *(replace `x` with the exact build shown on Project → About; see Section 0, Part C)*
 
 ## Overview
 
@@ -213,10 +213,10 @@ A CSV-backed XY layer isn't a real feature class — it's a live read of a text 
 <details>
 <summary><strong>3. Projection Management</strong></summary>
 
-The storage and working projections are defined, authoritatively, in `SCHEMA.md`'s Coordinate System Standard (Primary storage: WGS 84 · Working projection: UTM Zone 11N) and explained in more depth in `data-dictionary.md`'s coordinate system note, including *why* it matters: `point_validation_toolkit.py`'s distance-based checks (duplicate detection, boundary checks) assume projected meters and will silently misbehave if run against unprojected lat/long. This document doesn't restate those values; here's the actual tool step, which is specific to this document:
+The storage and working projections are defined, authoritatively, in `SCHEMA.md`'s Coordinate System Standard (Primary storage: WGS 84 · Working projection: UTM Zone 11N) and explained in more depth in `data-dictionary.md`'s coordinate system note, including *why* it matters: the distance-based checks (Find Identical tolerance, boundary checks) assume projected meters and will silently misbehave if run against unprojected lat/long. This document doesn't restate those values; here's the actual tool step, which is specific to this document:
 
 - **Tool:** `Project` (Data Management Tool)
-- Run this to produce the UTM Zone 11N working copy that the validation script actually gets pointed at. The WGS 84 version stays the permanent storage format; the UTM 11N version is generated from it, not maintained as a separate parallel dataset.
+- Run this to produce the UTM Zone 11N working copy that the validation checks run on. The WGS 84 version stays the permanent storage format; the UTM 11N version is generated from it, not maintained as a separate parallel dataset.
 
 </details>
 
@@ -267,7 +267,7 @@ def XYsetVALUE(Shape, X_field, Y_field):
 
 **Updating attributes**, at minimum: `Status`, `Species`, `DBH_in`, `Collection_Method` (the device or method that produced the *current* coordinates).
 
-**Proposed schema additions (not yet approved):** `Orig_Latitude`, `Orig_Longitude` (Float), `Coord_Edit_Date` (Date), and a `Collection_Method` value `Imagery_Corrected` if the domain lacks an equivalent. Add them to `docs/SCHEMA.md` and `docs/data-dictionary.md` before using them.
+**Proposed schema additions (not yet approved):** Schema fields (added in SCHEMA.md v3, 2026-12-17): Orig_Latitude, Orig_Longitude, Coord_Edit_Date, and the Collection_Method value Imagery_Corrected.
 
 </details>
 
@@ -330,7 +330,7 @@ sees fit.)*
 <details>
 <summary><strong>8. Web Map Publishing</strong></summary>
 
-**Holding this section for now.** This work aligns with Objective 5 (Web Map & Visualization Stability), which `PROJECT_STATUS.md` currently lists as ⚪ Not started -- work is planned to begin **October 2026**. Rather than fill this section in ahead of that work actually happening, this section will be written up once that objective is underway, matching the project's own rule of not documenting work as done, or as a fixed procedure, before it's real.
+**Holding this section for now.** This work aligns with Objective 5 (Web Map & Visualization Stability), which `PROJECT_STATUS.md` currently lists as ⚪ Not started -- work is PROJECT_STATUS.md lists Objective 5 as not started (Dec 2026); **this section stays on hold.** Rather than fill this section in ahead of that work actually happening, this section will be written up once that objective is underway, matching the project's own rule of not documenting work as done, or as a fixed procedure, before it's real.
 
 </details>
 

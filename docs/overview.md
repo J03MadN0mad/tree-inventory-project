@@ -33,12 +33,13 @@ See [`PROJECT_STATUS.md`](../PROJECT_STATUS.md) for current status of each. The 
 
 ## Measurable outcomes (from the project proposal) *## Revise his after master sweep and mapping redo*
 
-| Outcome | Target |
+| Outcome | Target | *## SAVE FOR REVIEW AND ADJUSTMENTS##*
 |---|---|
+| | GIS system established | One authoritative ArcGIS Pro feature class (WGS 84 storage, UTM Zone 11N working copy), fed by a staged raw → clean → GIS pipeline. Every location correction is logged with the original coordinates preserved. Public datasheets are dated exports generated from the feature class. Documented step by step so another community college can repeat it. |
 | Tree data coverage | 100% of existing + newly identified trees verified and mapped; GPS accuracy ±2 m |
 | Data integration & quality | All Arboreal, GPS, and field data integrated into one standardized GIS dataset after QA/QC |
 | GIS system established | Authoritative ArcGIS Pro feature class created, projected, and validated (see `gis/arcgis_pro_workflow.md`) |  
-| Mapping deliverables | Interactive + static web map (QGIS- or ESRI-based) |
+| Mapping deliverables | Interactive + static web map ((ESRI-based; time-permitting, see PROJECT_STATUS.md)) |
 | Operational use | Facilities/Sustainability staff trained and using GIS tools |
 | Educational impact | Used in ≥2 courses/research projects; public map online |
 | Sustainability impact | Tree data linked to carbon/green-asset tracking and reporting |
@@ -52,10 +53,25 @@ See [`PROJECT_STATUS.md`](../PROJECT_STATUS.md) for current status of each. The 
 
 ## Platform direction 
 
-The project originally wanted to evaluate both an open-source path (QGIS + qgis2web, hosted on institutional servers or GitHub Pages) and an ESRI path (ArcGIS Pro → ArcGIS Online → Field Maps), to settle on one based on scalability and long-term maintainability once both have been tested. Althouhg, the latter option was chosen
-for this pilot project to due time constraints and the ESRI licensing becoming available for the project. 
+This cohort works in the ESRI path: ArcGIS Pro for the authoritative dataset and analysis, with ArcGIS Online for web mapping if time allows (see PROJECT_STATUS.md). The open-source path (QGIS + qgis2web) was removed as an objective for this cohort (docs/SCHEMA.md) and remains an option for a future cohort.
 
 *(Note: Future team(s) of this project, or from outside campuses, will be free to implement an open-source path as they see fit), This is your project and can scale as you please based on your school, resources, and goals for your porject.*
+
+## The GIS system: how data flows
+
+```mermaid
+flowchart TD
+    A[Raw field export] --> B["01_raw<br/>(unchanged archive)"]
+    B --> C["02_clean<br/>(clean + reconcile)"]
+    C --> D["ArcGIS Pro feature class<br/>(authoritative)"]
+    D --> E["Web map / analysis / reporting"]
+    D --> F["04_exports<br/>tree_inventory_YYYY-MM-DD.csv"]
+    F --> G["data/exports/<br/>(public tier, after review)"]
+```
+
+- The feature class is the single source of truth. Locations and attributes are corrected there only (`gis/arcgis_pro_workflow.md`).
+- Raw files are never edited. Spreadsheets are dated exports, never a second master.
+- Setup and rules: `gis/README.md` and `docs/SCHEMA.md` (Data Governance Rules).
 
 ## Documentation approach
 
