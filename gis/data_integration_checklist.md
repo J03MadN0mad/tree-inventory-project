@@ -4,11 +4,11 @@
 
 ## Purpose
 
-Use this checklist whenever a new field collection is incorporated into the Master dataset. Every incoming record must be matched, reconciled (comparing an incoming record against the existing Master dataset), flagged for verification, or intentionally excluded before it reaches the authoritative GIS layer (mastersheet **ADD REAL NAME HERE**) -- nothing gets in unaccounted for.
+Use this checklist whenever a new field collection is incorporated into the Master dataset. Every incoming record must be matched, reconciled (comparing an incoming record against the existing Master dataset), flagged for verification, or intentionally excluded before it reaches the authoritative GIS layer (Master GIS -> **the authoritative feature class**) -- nothing gets in unaccounted for.
 
 This is the practical step-by-step companion to [`gis/database_development_workflow.md`](./database_development_workflow.md)'s Section 2 (Data Staging) and Section 3 (Data Reconciliation) -- that document explains the *why* of the pipeline; this one (`data_integration_checklist.md`) is what you actually check off while doing it.
 
-> **Core rule:** Do not delete questionable records simply because they conflict. Preserve the evidence in Historical or Working (preferably both; History if you are having trouble choosing), and only place the resolved record in Master GIS (**ADD MASTER SHEET**).
+> **Core rule:** Do not delete questionable records simply because they conflict. Preserve the evidence in Historical or Working (preferably both; History if you are having trouble choosing), and only place the resolved record in Master GIS (**the authoritative feature class**).
 
 ---
 
@@ -16,8 +16,8 @@ This is the practical step-by-step companion to [`gis/database_development_workf
 
 **Before comparison:**
 
-- [ ] Preserve the original field-day export in Historical
-- [ ] Copy the new records into Working
+- [ ] Preserve the original field-day export in Historical = 01_raw
+- [ ] Copy the new records into Working = 02_clean
 - [ ] Match the Master GIS field names exactly
 - [ ] Confirm `Tree_ID` formatting matches whatever convention is actually resolved (see the flagged note above)
 - [ ] Confirm `Tag_ID` formatting

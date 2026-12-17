@@ -7,8 +7,7 @@
 This document describes the project's field data processing as the raw data becomes part of the authoritative GIS dataset -- from the moment it leaves a data source (a legacy spreadsheet, an Arboreal export, a handheld GPS unit) to the moment it is merged into the live feature class (GIS data table). It's the operational counterpart to `docs/SCHEMA.md`: the schema that defines *what* a valid record looks like field-by-field; this `Master GIS Database Development Workflow` document defines *how* a raw, messy batch of new data actually gets turned into desired GIS ready data.
 
 > **A note on scope, so this doesn't drift out of sync with the schema:** `docs/SCHEMA.md` is the single authoritative source for field data collection definitions, the `Status` domain, spatial accuracy tiers, coordinate system standards, and data governance rules. This document *does not redefine any of those -- it references them.* 
-    Note to Internal Team:
-    That's a deliberate choice, not an oversight: this project already went through one painful reconciliation of three documents project origin ero documents (see `docs/data-dictionary.md`), and the whole point of that exercise was to stop letting new reference material duplicate values that could drift, causing us lots of headaches... Where this document needs one of those values, it links to `SCHEMA.md` rather than restating it.
+
 
 ## Core Principle
 
@@ -38,6 +37,8 @@ The dataset is assembled from several sources that don't share a common origin o
 
 Every incoming batch, regardless of source, passes through three tiers before it's eligible for GIS integration:
 
+Historical = 01_raw; Working and Master = 02_clean
+
 | Tier | Purpose |
 |---|---|
 | **Historical** | Raw archive -- unaltered, exactly as received. This is the "what did we actually get" record, kept even after cleaning happens downstream, so a cleaning mistake is always recoverable. |
@@ -59,7 +60,7 @@ Before anything moves from Working to Master, incoming data must be aligned to `
 - Remove duplicates *within the incoming batch itself* (this is separate from Section 3's reconciliation against the *existing* Master dataset -- a batch can have internal duplicates even before it's compared to anything already on file)
 - Standardize `Tree_ID` format (see `SCHEMA.md`: permanent, unique, never reassigned -- get this right before Master, since fixing it after integration means changing a key that downstream records may already reference)
 - Extract structured values out of free-text notes/comments where needed (e.g., a surveyor name embedded in a comment string, per the format `field_data_collection_protocol.md` specifies)
-- Resolve text-vs-numeric formatting issues (a DBH_in value stored as text instead of a number will silently fail numeric comparisons downstream, including in point_validation_toolkit.py's attribute-completeness check)
+- Resolve text-vs-numeric formatting issues (a DBH_in value stored as text instead of a number will silently fail numeric comparisons downstream, including in the validation checks in point_validation_SOP.md. attribute-completeness check)
 
 </details>
 
@@ -68,7 +69,7 @@ Before anything moves from Working to Master, incoming data must be aligned to `
 
 *For the step-by-step version of this process, see `gis/data_integration_checklist.md`*
 
-All new data must be compared against the existing Master dataset before it's merged in -- this is what prevents the same tree from quietly existing twice, or an update silently overwriting the wrong record.
+All new data must be compared against the the authoritative feature class (its latest export for Excel comparison) before it's merged in -- this is what prevents the same tree from quietly existing twice, or an update silently overwriting the wrong record.
 
 **Decision logic (Tree_ID as primary key):**
 
@@ -76,12 +77,12 @@ All new data must be compared against the existing Master dataset before it's me
 |---|---|
 | Same `Tree_ID`, same tree | Update attributes if needed |
 | Same `Tree_ID`, different species recorded | Flag as `Needs_Verification` |
-| Same `Tree_ID`, different location recorded | Flag as `Uncertain_Location` |
+| Same `Tree_ID`, different location recorded | Flag as `Uncertain_Location` if verified, apply as a documented correction (arcgis_pro_workflow.md Section 4).|
 | New `Tree_ID`, no match found | Add as `New_2025` |
 | Tree expected but not found in field | Mark as `Removed` -- **field-confirmed only**, per `SCHEMA.md` and `point_validation_SOP.md` Section 6; a desk-based reconciliation pass cannot assign this on its own |
 | Same coordinates and/or same `Tag_ID` as another existing record | Flag as `Duplicate_Candidate` -- automated, never auto-deleted, requires human review (see `SCHEMA.md`) |
 **Note to Internal Team**
-*That last row is new relative to the original draft -- Duplicate_Candidate didn't exist as a Status value when this document was first written, but it's now a formally adopted part of the schema, and duplicate detection is already core to point_validation_toolkit.py's logic and our general data collection protocol. That said -- per PROJECT_STATUS.md, the script has only been tested against a small sample outside ArcGIS Pro so far; its first full run against live production data hasn't happened yet. Leaving Duplicate_Candidate out here would still describe an outdated version of the reconciliation process -- but don't read this row as confirmation that the script has actually been run against real inventory data yet. That is still pending.*
+*That last row is new relative to the original draft -- Duplicate_Candidate didn't exist as a Status value when this document was first written, but it's now a formally adopted part of the schema, and duplicate detection is already core to the validation checks in point_validation_SOP.md. logic and our general data collection protocol. That said -- per PROJECT_STATUS.md, the script has only been tested against a small sample outside ArcGIS Pro so far; its first full run against live production data hasn't happened yet. Leaving Duplicate_Candidate out here would still describe an outdated version of the reconciliation process -- but don't read this row as confirmation that the script has actually been run against real inventory data yet. That is still pending.*
 
 </details>
 
@@ -90,7 +91,7 @@ All new data must be compared against the existing Master dataset before it's me
 
 This step assigns or updates the `Status` field as part of reconciliation. The full domain of valid `Status` values -- what each one means, and who's allowed to set it (desk-based QA vs. field-confirmed only) -- is defined authoritatively in `docs/SCHEMA.md`'s **Condition & Status** section.
 
-What *is* specific to this stage: reconciliation (Section 3 above) is one of the two places `Status` actually gets set -- the other being the automated desk-based checks in `point_validation_toolkit.py` (see `protocols/point_validation_SOP.md`). Reconciliation handles the "is this a new tree, an update, or a possible duplicate" question; the validation toolkit handles "does this record's data quality hold up" independent of whether it's new or existing.
+What *is* specific to this stage: reconciliation (Section 3 above) is one of the two places `Status` actually gets set -- the other being the automated desk-based checks in the validation checks in point_validation_SOP.md. (see `protocols/point_validation_SOP.md`). Reconciliation handles the "is this a new tree, an update, or a possible duplicate" question; the validation toolkit handles "does this record's data quality hold up" independent of whether it's new or existing.
 
 </details>
 
@@ -101,7 +102,7 @@ Once a batch has cleared staging (Section 2) and reconciliation (Section 3), it'
 
 1. Import the cleaned Master table into ArcGIS Pro
 2. Convert to a point feature class if it isn't one already (see `gis/arcgis_pro_workflow.md` Section 1 for the CSV → XY point procedure)
-3. Append to, or update, the existing authoritative feature class -- never create a second parallel feature class, even temporarily; that's how a fourth conflicting source of truth would start (save yourself from massive headaches by avoiding this)
+3. Append to, or update, the existing authoritative feature class -- never keep a second feature class; a staging layer for an incoming batch is deleted after the append and Tree_ID check, and the UTM copy is derived; that's how a fourth conflicting source of truth would start (save yourself from massive headaches by avoiding this)
 4. Confirm after the merge that `Tree_ID` integrity held (no duplicated or dropped IDs) and that every incoming record has a `Status` value assigned, not left blank
 
 *This step is where "the feature class is authoritative" (Core Principle, above) actually takes effect — before this point, everything is still staging.*
@@ -111,7 +112,7 @@ Once a batch has cleared staging (Section 2) and reconciliation (Section 3), it'
 <details>
 <summary><strong>6. Spatial Accuracy Standards</strong></summary>
 
-Accuracy tiers (≤3m / 3–5m / >5m) are defined in `SCHEMA.md`, with the full reasoning behind them in `data-dictionary.md`'s "Resolved conflict #2." This workflow uses those same tiers -- the ones point_validation_toolkit.py enforces automatically -- so manual reconciliation and automated validation hold every point to the same standard.
+Accuracy tiers (≤3m / 3–5m / >5m) are defined in `SCHEMA.md`, with the full reasoning behind them in `data-dictionary.md`'s "Resolved conflict #2." This workflow uses those same tiers -- the ones "the validation checks in point_validation_SOP.md. enforces automatically -- so manual reconciliation and automated validation hold every point to the same standard.
 
 </details>
 
@@ -149,7 +150,7 @@ Practical issues encountered doing this work, and what's fixed each one so far. 
 `SCHEMA.md`'s own "Data Governance Rules" section is the authoritative version of this -- `Tree_ID` as the authoritative key, CSVs as read-only for geometry, edits happening in the GIS environment rather than raw files. This document doesn't restate that list a second time for the same reason Section 4 (Status) and Section 6 (accuracy tiers) don't: one authoritative copy, everything else points to it.
 
 **Closing the loop** -- how a GIS edit reaches the mastersheet: 
-Say a vector point for one of our trees gets nudged in ArcGIS Pro to more accurately reflect the tree's real-world location, checked against imagery. That new Latitude/Longitude is in the feature class's attribute table the moment the edit is made. The mastersheet does not get manually re-edited to match it. Instead, per `data/README.md`'s exports/ convention, a periodic validated export gets generated from the feature class and becomes the current mastersheet snapshot (tree_inventory_YYYY-MM-DD.csv). Within the GIS (ArcPro for our project), edits only ever flow one direction -- feature class → exported mastersheet, never the reverse -- so there's never a scenario where two people are independently editing the same tree's coordinates in two different places at once. The tradeoff, already spelled out in data/README.md, is that the mastersheet is only ever accurate "as of" its export date -- never assume it reflects same-day edits still sitting in ArcGIS Pro. In other words, it would be good practice to ensure replace the mastersheet as soon as you finish edits and log the changes you've made.
+Say a vector point for one of our trees gets nudged in ArcGIS Pro to more accurately reflect the tree's real-world location, checked against imagery. Moving a point changes only the geometry, and you refresh the columns with Calculate Geometry Attributes. Exports are saved in 04_exports as tree_inventory_YYYY-MM-DD.csv, and a reviewed copy goes to data/exports/. The mastersheet does not get manually re-edited to match it. Instead, per `data/README.md`'s exports/ convention, a periodic validated export gets generated from the feature class and becomes the current mastersheet snapshot (tree_inventory_YYYY-MM-DD.csv). Within the GIS (ArcPro for our project), edits only ever flow one direction -- feature class → exported mastersheet, never the reverse -- so there's never a scenario where two people are independently editing the same tree's coordinates in two different places at once. The tradeoff, already spelled out in data/README.md, is that the mastersheet is only ever accurate "as of" its export date -- never assume it reflects same-day edits still sitting in ArcGIS Pro. In other words, it would be good practice to ensure replace the mastersheet as soon as you finish edits and log the changes you've made.
 
 </details>
 

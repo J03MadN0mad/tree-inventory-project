@@ -23,10 +23,7 @@ Reconciled three previously-conflicting schema sources into `docs/data-dictionar
 
 ## Current Blockers 
 
-|| **RESOLVED 2026-07 License extension granted, although, full run against real production data is still queued (no estimate date of implementation yet) ||**
-
-- ESRI/ArcGIS Pro access pending. || Waiting on the campus GIS department to resolve licensing 
-before `point_validation_toolkit.py` can be run against the official MASTERSHEET in *ArcGIS Pro*. Script logic has been tested against a 2-row csv sample outside ArcGIS Pro to confirm the checks behave correctly; the full run against real production data is queued for as soon as license access is restored.
+**||RESOLVED 2026-07 License extension granted, although, full run against real production data is still queued (no estimate date of implementation yet) ||**
 
 ## Data quality issues found during sample testing (conducting check)
 || **Final review needed as of 2026-10-9**
@@ -39,21 +36,21 @@ before `point_validation_toolkit.py` can be run against the official MASTERSHEET
 - **Public Github repo** -- Documented transcribe of the project to be used as a reference to any community college wanting to replicate this workflow.
 **Public web map** -- graphical point display, read-only
 - **Datasheet + raw GIS resources** (.shp, geodatabase, .tiff) -- fully public, extractable, once the inventory is validated. Deliberately open to any community college wanting to replicate this workflow, not gated to internal academics only.
-- **Facilities** -- needs elevated access to the web map for active management (likely edit-level, not just viewing). Specifics pending the department's ESRI licensing decision -- *##Revisit once that's settled.*
+- **Facilities** -- needs elevated access to the web map for active management (likely edit-level, not just viewing). Specifics pending the department's ESRI licensing decision -- *(objective discontinued due to project time constraint)*
 
 ## What's tangible at this time
 
 - A triage methodology and ArcPy script that populate the project's own existing `Status` field, matched against the actual live schema
 - A reconciled data dictionary that resolved four concrete discrepancies across the project's three schema documents (see `docs/data-dictionary.md`)
-- The full in-field data collection protocol and GPS best practices cheat sheet, formalized from existing working documents, including a new Garmin GPSMAP 65s GNSS hardware workflow *## UPDATE THIS*
+- The full in-field data collection protocol and GPS best practices cheat sheet, formalized from existing working documents, including a new Garmin GPSMAP 65s GNSS hardware workflow *(workflow discontinued due to project time constraint)*
 - A documentation practice split across the project team's internal documentation and this public repo, with a defined rule for when something graduates from draft to public record
-- The recommended schema addition (`Duplicate_Candidate`) is a formally approved change to the live schema *## CONFIRM*
+- The recommended schema addition (`Duplicate_Candidate`) is a formally approved change to the live schema *(this refers to the point validation python script that was discontinued due to the project's time constraint)*
 
 ## What's hasn't been implemented yet
 
-- No live validation run has been executed against the actual inventory dataset. The script is written and matched to the real schema, but untested against real rows
-- Objectives 5, 6, 7 have no documented output in this repo yet (To Be Initiated Late October 2026)
-- The field collection protocol has been tested on multiple ocasions, informally & formally, prior to this repo's existence; *not yet re-validated against the version written here*
+- No live validation run has been executed against the actual inventory dataset. The script is written and matched to the real schema, but untested against real rows *(Python workflow discontinued due to project time constraint)*
+- Objectives 5, 6, 7 have no documented output in this repo yet *(workflow discontinued due to project time constraint)*
+- The field collection protocol has been tested on multiple ocasions, informally & formally, prior to this repo's existence; *(not yet re-validated against the version written here; workflow discontinued due to project time constraint)*
 - **|| RESOLVED 2026-09 ||** (`Collection_Method`) is defined in the schema but not yet added to the live mastersheet.
 
 ## What I'd (the original project manager) do differently

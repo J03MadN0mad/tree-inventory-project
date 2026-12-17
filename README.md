@@ -51,8 +51,8 @@ A from-scratch effort to bring any community college campus tree inventory to a 
 │   ├── field_data_collection_protocol.md    ← in-field team roles & step-by-step workflow
 │   └── gps_best_practices_cheat_sheet.md    ← GPS accuracy troubleshooting + Garmin GPSMAP 65s workflow
 │
-├── scripts/
-│   └── point_validation_toolkit.py    ← ArcGIS Pro validation script
+├── [DISCONTINUED] scripts/
+│   └── point_validation_toolkit.py    ← ArcGIS Pro validation script *(workflow discontinued due to project time constraint: Dec 2026)*
 │
 ├── gis/
 │   ├── project/        ← .aprx / .lyrx files (lightweight, versionable — not the real data)
