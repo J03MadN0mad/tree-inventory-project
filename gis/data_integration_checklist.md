@@ -146,7 +146,7 @@ If a `Tag_ID` does not exist in the Master GIS feature class:
 
 - [ ] Confirm it is genuinely a new tree
 - [ ] Assign appropriate `Tree_ID`
-- [ ] Assign `New_2025` *(see open decision below)*
+- [ ] Assign New_2025 (fixed label for every tree added after the 2022 baseline; the Date field records when; see SCHEMA.md)
 - [ ] Check coordinates
 - [ ] Check species
 - [ ] Check for accidental duplicate tags
@@ -190,7 +190,7 @@ Before GIS import:
 
 - [ ] No blank `Tree_ID` for known trees
 - [ ] No duplicate authoritative `Tree_ID`
-- [ ] `Tag_ID` checked
+- [ ] Tag_ID checked (ignore "None").
 - [ ] Species standardized
 - [ ] DBH numeric
 - [ ] Latitude numeric

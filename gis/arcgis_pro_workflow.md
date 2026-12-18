@@ -6,7 +6,7 @@
 
 ## Overview
 
-This document covers the hands-on ArcGIS Pro procedure for turning validated tabular data into the project's actual spatial deliverables: the point feature class, NDVI vegetation analysis, and (later) the published web map. Where `gis/database_development_workflow.md` covers *getting data ready* for the GIS, this document picks up from there, *inside* ArcGIS Pro itself.
+This document covers the hands-on ArcGIS Pro procedure for turning validated tabular data into the project's actual spatial deliverables: the point feature class, NDVI vegetation analysis, and (on hold) the published web map. Where `gis/database_development_workflow.md` covers *getting data ready* for the GIS, this document picks up from there, *inside* ArcGIS Pro itself.
 
 This is also the one document in this repo most likely to keep growing in your own hands rather than the current project's: it's written to be extended with your specific ArcGIS Pro setup, tool parameters, and any project-specific quirks, so a future fellow or project lead can repeat exactly what you did rather than reconstruct it from a generic ArcGIS tutorial.
 
@@ -52,8 +52,6 @@ This is also the one document in this repo most likely to keep growing in your o
 | `04_exports` | **Outputs from Pro only:** the dated datasheet (`tree_inventory_YYYY-MM-DD.csv`), flagged-point tables, map images. | Never hand-edit an export; fix the feature class and re-export. Public-tier files are reviewed, then copied to `data/exports/`. |
 | `05_screenshots` | Numbered screenshots documenting each step. | Name them `StepNN_description.png`, for example `Step02_xy_table_to_point_params.png`. |
 
-**One-way flow:** `01_raw` → `02_clean` → ArcGIS Pro (`03_gis\TreeInventory.gdb`) → `04_exports`. Nothing flows backwards. The feature class is the single source of truth (Section 2); an exported spreadsheet is a dated snapshot, not a second editable copy.
-
 **One-way data flow.** Data moves in one direction only:
 
 `01_raw` → `02_clean` → ArcGIS Pro (`03_gis\TreeInventory.gdb`) → `04_exports`
@@ -71,7 +69,7 @@ Keep the workspace on a **local drive**, in a folder that is **not synced to the
 - **Not in OneDrive, Google Drive, or Dropbox.** Esri's support guidance describes problems when ArcGIS Pro works inside cloud-synced folders: geodatabase files may not all be present locally, and the sync service can lock files while Pro is trying to write to them. See [Esri: ArcGIS Pro and Cloud Storage Services](https://support.esri.com/en/technical-article/000025605).
 - **Version matters.** Esri's current documentation describes working in OneDrive only when an administrator has enabled "protected access," a feature that requires **ArcGIS Pro 3.8 or later**. On earlier versions, Esri warns that data stored on OneDrive is not protected from simultaneous access and may suffer data loss or corruption. See [Esri: Use ArcGIS Pro with Microsoft OneDrive and SharePoint](https://doc.esri.com/en/arcgis-pro/latest/get-started/use-arcgis-pro-with-onedrive.html). This project was set up on 3.7, so we stay local.
 - **Not in Documents or Desktop.** Pro's default save location is your **Documents** folder, and on many managed computers Documents and Desktop are automatically synced to OneDrive. Always browse to the workspace folder manually when creating a project.
-- **Python scripts are not protected.** Esri notes that the protections Pro provides for OneDrive files do not apply when a Python script reads them. `point_validation_toolkit.py` (Section 5 of the SOP) is an ArcPy script, so keeping the data local removes that risk entirely.
+- **Python scripts are not protected.** Esri notes that the protections Pro provides for OneDrive files do not apply when a Python script reads them. If a future project restores the archived ArcPy script (protocols/point_validation_SOP.md, Appendix A), keeping the data local avoids that risk.
 - **Not inside the git repository folder.** The repo is for lightweight, versionable files only (see `gis/README.md`). Keep the workspace as a separate folder from your cloned repo.
 
 **How to check a folder is not synced:** look at the File Explorer address bar. If the path contains "OneDrive" (for example `C:\Users\you\OneDrive - College\...`), or the folder shows a cloud or green-check icon, it is synced; move the workspace. A path beginning `C:\GIS\` is safe.
@@ -241,7 +239,7 @@ Once points exist as a proper feature class, geometry and attributes are correct
 
 1. Edit tab → Features group → Modify; in the Modify Features pane, search for **Move**.
 2. Drag the selected point onto the correct tree, then Edit tab → Save.
-3. Follow rules 3-5.
+3. Follow rules 3-5, and log the imagery source and date in Notes (point_validation_SOP.md Section 5)
 
 **Method B: many points, or exact re-measured coordinates**
 
@@ -330,7 +328,7 @@ sees fit.)*
 <details>
 <summary><strong>8. Web Map Publishing</strong></summary>
 
-**Holding this section for now.** This work aligns with Objective 5 (Web Map & Visualization Stability), which `PROJECT_STATUS.md` currently lists as ⚪ Not started -- work is PROJECT_STATUS.md lists Objective 5 as not started (Dec 2026); **this section stays on hold.** Rather than fill this section in ahead of that work actually happening, this section will be written up once that objective is underway, matching the project's own rule of not documenting work as done, or as a fixed procedure, before it's real.
+**Holding this section for a future cohort** This work aligns with Objective 5 (Web Map & Visualization Stability), which PROJECT_STATUS.md lists as ⚫ Discontinued for this cohort (Dec 2026, project time constraints). Rather than document work that hasn't happened, this section stays on hold, matching the project's own rule of not documenting work as done, or as a fixed procedure, before it's real.
 
 </details>
 
@@ -378,7 +376,7 @@ Same recommendation as the sibling database development workflow document: fold 
 - GIS Urban Forestry Workflows
 - Remote Sensing Fundamentals
 
-I can draft these as proper `REFERENCES.md` entries (with the "what it informed" line the file's format requires) once the NDVI scope question above is settled — it'll be easier to say what each reference actually informed once NDVI's place in the objectives is explicit.
+TODO: add these four to docs/REFERENCES.md (each entry states what the source is and which decision it informed) once NDVI's place in the objectives is settled.
 
 </details>
 
@@ -386,4 +384,4 @@ I can draft these as proper `REFERENCES.md` entries (with the "what it informed"
 
 ## Summary
 
-This workflow gets validated tabular data from a CSV into a real, editable feature class, keeps that feature class correctly projected and up to date, layers in vegetation analysis on top of it, and -- starting this October -- will extend into a published web map. Everything here assumes the schema, accuracy tiers, and governance rules already defined in `docs/SCHEMA.md`; this document is where those rules get executed inside ArcGIS Pro, not where they get redefined.
+This workflow gets validated tabular data from a CSV into a real, editable feature class, keeps that feature class correctly projected and up to date, layers in vegetation analysis on top of it, and could later extend into a published web map (Objective 5, *discontinued for this cohort*). Everything here assumes the schema, accuracy tiers, and governance rules already defined in `docs/SCHEMA.md`; this document is where those rules get executed inside ArcGIS Pro, not where they get redefined.

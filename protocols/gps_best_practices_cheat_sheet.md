@@ -14,7 +14,7 @@
 - Hold the phone away from your body
 - Keep the device vertical (the GNSS antenna is usually at the top)
 - Stay still for 5 seconds before tapping "Save"
-- Avoid logging near tall buildings, dense canopy, vehicles/metal objects, or hillsides facing away from sky visibility; this is where utilizing Garmin GNSS unit may prove most adventageous. 
+- Avoid logging near tall buildings, dense canopy, vehicles/metal objects, or hillsides facing away from sky visibility; this is where utilizing Garmin GNSS unit may prove most advantageous. 
 
 ## 3. Environmental adjustments
 
@@ -34,7 +34,7 @@
 - Confirm coordinates exist, photos attach correctly, and DBH, Species, Tag_ID, and Condition entries are complete and consistent
 
 **Comment format example:**
-Tag ID: 112. Surveyor: Joe. Species: Sequoia sempervirens. DBH: 34.5 in. Condition: Poor. Notes: Tree appears declining; very poor GPS signal.
+Tag ID: 112. Team Number: 1. Species: Sequoia sempervirens. DBH: 34.5 in. Condition: Poor. Notes: Tree appears declining; very poor GPS signal.
 
 **Consistency across teams is the most important factor.**
 
@@ -42,7 +42,9 @@ Tag ID: 112. Surveyor: Joe. Species: Sequoia sempervirens. DBH: 34.5 in. Conditi
 
 ## 6. Using the Garmin GPSMAP 65s (dedicated GPS hardware track)
 
-*Smartphone GNSS hasn't consistently met the project's accuracy target*, so a dedicated handheld unit -- a Garmin GPSMAP 65s -- is now part of the toolkit *for points where smartphone accuracy isn't cutting it (dense canopy, narrow campus corridors between buildings, or any point a volunteer has had to retake more than once).*
+> **Status (Dec 2026):** *this Garmin hardware workflow is ⚫ discontinued for this cohort due to project time constraints (see PROJECT_STATUS.md). It stays documented here for a future cohort.*
+
+Smartphone GNSS hasn't consistently met the project's accuracy target, so a dedicated handheld unit -- a Garmin GPSMAP 65s -- is now part of the toolkit for points where smartphone accuracy isn't cutting it (dense canopy, narrow campus corridors between buildings, or any point a volunteer has had to retake more than once).
 
 **What's different about it:** the 65s uses multi-band GNSS, pulling from multiple satellite systems (GPS, GLONASS, Galileo, QZSS, and others) across multiple frequency bands per system, rather than the single-band reception a phone uses. In practical terms this means faster lock-on and meaningfully better accuracy in exactly the conditions that give smartphones trouble -- dense tree cover and areas with buildings on multiple sides. Reviewers consistently report real-world accuracy in the range of a couple of meters under those tough conditions, better than typical smartphone GNSS performance in the same spots. It's worth noting Garmin itself is explicit that *these are recreational-grade devices, not survey-grade instruments* -- so treat it as a meaningful accuracy upgrade, not a guarantee of centimeter-level precision, as you would find with thousand dollar equipment. 
 

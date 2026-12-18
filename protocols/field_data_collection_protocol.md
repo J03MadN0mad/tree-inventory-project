@@ -9,7 +9,7 @@
 - Hammer and nails
 - Diameter measuring tape
 - Water, sun protection, and a phone charger (Arboreal drains battery quickly)
-- Garmin 65s GPS unit if applicaple 
+- Garmin 65s GPS unit, if your team uses one (hardware workflow ⚫ discontinued for this cohort; see gps_best_practices_cheat_sheet.md Section 6).
 
 ## Team roles (four tasks per tree)
 
@@ -39,9 +39,9 @@
 8. Enter the diameter measurement **in inches**
 9. Enter the comment in this exact order: **Team/logger name → Species (scientific + common) → Condition (Good/Fair/Poor/Dead) → Notes** (specific: GPS issues, site conditions, anything relevant)
 
-**Example comment:** *(Team A, LEAD). Species: Sequoia sempervirens, coast redwood. Condition: Poor. Notes: Tree appears declining; very poor GPS signal even after following cheat sheet, no sky view, cars parked near tree.*
+**Example comment:** *Tag ID: 112. Team Number: 1. Species: Sequoia sempervirens. DBH: 34.5 in. Condition: Poor. Notes: Tree appears declining; very poor GPS signal.*
 
-***See 'gps_best_practices_cheat_sheet.md' for further insight on gps accuracy pretocol during the data collection***
+***See 'gps_best_practices_cheat_sheet.md' for further insight on gps accuracy protocol. during the data collection***
 
 ## End of day
 

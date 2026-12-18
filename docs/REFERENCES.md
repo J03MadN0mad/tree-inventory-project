@@ -17,7 +17,7 @@ file is, in effect, a manual version of that same concept applied to the whole p
 <https://mappingsystemsauthority.com/geospatial-data-standards/> (overview of how ISO 19115,
 FGDC CSDGM, and NSSDA relate to each other)
 **Informed:** the general documentation structure of this repo; referenced in
-`point_validation_SOP.md` §8.
+`point_validation_SOP.md` §8 and the Orig_Latitude/Orig_Longitude/Coord_Edit_Date lineage fields in SCHEMA.md v3.
 
 ### FGDC CSDGM (Content Standard for Digital Geospatial Metadata, 1994) *## Double Check Relevance!*
 The U.S. federal geospatial metadata standard that predates ISO 19115 and remains active for
@@ -48,9 +48,10 @@ universities, and volunteers nationwide for tree inventory and ecosystem-benefit
 **Informed:** `SCHEMA.md`'s Overview section (cites i-Tree-inspired workflows); general
 influence on which attributes this project tracks (species, DBH, condition, canopy).
 
-OpenTreeMap (Azavea)
+### OpenTreeMap (Azavea)
 
-Open-source software for collaborative, geography-enabled urban tree inventory, used by municipal and community tree-map projects (PhillyTreeMap, UrbanForestMap, TreeMapLA, and others) to let a mix of professionals and public volunteers contribute to the same inventory. https://github.com/OpenTreeMap/otm-core Informed: the general feasibility of a mixed professional/volunteer contribution model for this project's own dataset -- a comparable open-source precedent for combining crowd-sourced and professionally-verified tree records, distinct from Esri's managed solution below.
+Open-source software for collaborative, geography-enabled urban tree inventory, used by municipal and community tree-map projects (PhillyTreeMap, UrbanForestMap, TreeMapLA, and others) to let a mix of professionals and public volunteers contribute to the same inventory. <https://github.com/OpenTreeMap/otm-core> 
+**Informed:** the general feasibility of a mixed professional/volunteer contribution model for this project's own dataset -- a comparable open-source precedent for combining crowd-sourced and professionally-verified tree records, distinct from Esri's managed solution below.
 
 ### Esri ArcGIS Solutions — Tree Management
 Esri's packaged solution for municipal tree inventories: field data collection, inspection
@@ -63,8 +64,7 @@ condition → public map); the ESRI-path evaluation mentioned in `overview.md`.
 Professional urban forestry inventory provider (i-Tree team member) that runs field-collected
 GIS data through a formal QA/QC pass before treating it as authoritative.
 <https://www.davey.com/environmental-consulting-services/urban-community-forestry/tree-inventory-management/>
-**Informed:** the general shape of `point_validation_SOP.md` and
-`point_validation_toolkit.py` -- a defined QA/QC pass between raw field collection and an
+**Informed:** the general shape of `point_validation_SOP.md` (and the archived ArcPy script in its Appendix A) -- a defined QA/QC pass between raw field collection and an
 authoritative dataset, the same pattern DRG uses professionally.
 
 ---
@@ -99,15 +99,25 @@ office) to real-time, mobile ArcGIS-based field collection.
 **Informed:** the rationale in `gps_best_practices_cheat_sheet.md` for routing some points to
 the Garmin GPSMAP 65s workflow rather than relying on smartphone GNSS alone -- the same
 "upgrade field hardware specifically where accuracy actually breaks down" logic that we went with for 
-this project.
+this project *(the Garmin track is ⚫ discontinued for this cohort)*
 
-### City of Austin — GIS Tree Inventory (via Halff Associates) *## FIND BETTER WAY TO STORE PHOTOS*
+### City of Austin — GIS Tree Inventory (via Halff Associates) 
 A schema-driven ArcGIS Enterprise tree inventory (~22,300 trees) requiring a minimum of one
 leaf/bark photo and one tree-form photo per record, tracked via ArcGIS Field Maps and
 Dashboards.
 <https://www.esri.com/about/newsroom/arcwatch/counting-trees>
 **Informed:** the `Photo` field requirement and general schema shape in `SCHEMA.md`; a
 directly comparable scale and structure to this project's own inventory.
+
+---
+
+## ArcGIS Pro workflow references
+
+### Esri — ArcGIS Pro and cloud storage (OneDrive / Google Drive)
+Esri's support article (last published June 2024) explains why Pro projects and file geodatabases should not be worked on inside cloud-synced folders and suggests zipping geodatabases before upload. Esri's current Pro documentation (3.8) describes OneDrive use only with administrator-enabled "protected access" (Pro 3.8+). [Support article](https://support.esri.com/en/technical-article/000025605) · [Pro documentation](https://doc.esri.com/en/arcgis-pro/latest/get-started/use-arcgis-pro-with-onedrive.html) **Informed:** the workspace location rule and Drive snapshot (zip) policy in `gis/arcgis_pro_workflow.md` Section 0 and `gis/README.md`.
+
+### Esri — Update existing point features based on new XY coordinates in ArcGIS Pro (KB 000034569)
+Esri's documented method for moving existing points to new coordinates stored in fields, using Calculate Field on the Shape field. [Esri KB](https://support.esri.com/en-us/knowledge-base/how-to-update-existing-point-features-based-on-new-xy-c-000034569) **Informed:** the batch coordinate-correction method in `gis/arcgis_pro_workflow.md` Section 4 (Method B).
 
 ---
 
@@ -121,9 +131,3 @@ directly comparable scale and structure to this project's own inventory.
 ***"Extreme heat is the deadliest kind of weather on Earth. Even as deaths from most weather decline, heat-related mortality is on the rise. Part of the reason? The very nature of extreme heat is changing. Climate change has unleashed a dramatic increase in dangerous “wet-bulb” events, when heat and humidity combine to overwhelm the human body’s ability to cool itself. In these episodes, we explore how extreme heat has begun redrawing the map of where humans can safely live, and the dangers and adaptations facing us in this new world."***
 PBS video on our current understanding of Urban Heat Islands in the US, their enviornmental & socio-economic causes, study, and potention resolutions.
 <https://www.youtube.com/watch?v=GL3YUDYWcTI>
-
-### Esri — ArcGIS Pro and cloud storage (OneDrive / Google Drive)
-Esri's support article (last published June 2024) explains why Pro projects and file geodatabases should not be worked on inside cloud-synced folders and suggests zipping geodatabases before upload. Esri's current Pro documentation (3.8) describes OneDrive use only with administrator-enabled "protected access" (Pro 3.8+). [Support article](https://support.esri.com/en/technical-article/000025605) · [Pro documentation](https://doc.esri.com/en/arcgis-pro/latest/get-started/use-arcgis-pro-with-onedrive.html) **Informed:** the workspace location rule and Drive snapshot (zip) policy in `gis/arcgis_pro_workflow.md` Section 0 and `gis/README.md`.
-
-### Esri — Update existing point features based on new XY coordinates in ArcGIS Pro (KB 000034569)
-Esri's documented method for moving existing points to new coordinates stored in fields, using Calculate Field on the Shape field. [Esri KB](https://support.esri.com/en-us/knowledge-base/how-to-update-existing-point-features-based-on-new-xy-c-000034569) **Informed:** the batch coordinate-correction method in `gis/arcgis_pro_workflow.md` Section 4 (Method B).
