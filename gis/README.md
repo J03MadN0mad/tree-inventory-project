@@ -8,7 +8,7 @@ This folder holds the **lightweight, versionable** parts of the ArcGIS Pro proje
 gis/
   project/                         ← .lyrx layer/style files (and optional dated .aprx milestone copies)
   database_development_workflow.md ← Excel-to-GIS staging, cleaning, reconciliation process
-  arcgis_pro_workflow.md           ← ArcGIS Pro procedure: workspace setup, import, projection, NDVI, web map
+  arcgis_pro_workflow.md           ← ArcGIS Pro procedure: workspace setup, import, projection, editing, NDVI (web map section on hold)
   data_integration_checklist.md    ← step-by-step reconciliation checklist for each new field collection
   README.md                        ← this file
 ```
@@ -37,6 +37,11 @@ The project uses **one standard workspace path on every computer**, so ArcGIS Pr
 
 **Rules**
 
+1. **Work locally, archive to Drive.** Never point Google Drive (or OneDrive, or Dropbox) sync at `C:\GIS\TreeInventory\`, and never work from a synced copy of the geodatabase. Esri's support guidance describes locking and corruption problems when ArcGIS Pro works inside cloud-synced folders, and recommends zipping file geodatabases before uploading them ([source](https://support.esri.com/en/technical-article/000025605)). Esri's newer documentation supports OneDrive only with administrator-enabled "protected access," which requires ArcGIS Pro 3.8 or later ([source](https://doc.esri.com/en/arcgis-pro/latest/get-started/use-arcgis-pro-with-onedrive.html)). See `docs/REFERENCES.md`.
+2. **Snapshot method:** close ArcGIS Pro → right-click the `03_gis` folder → **Send to → Compressed (zipped) folder** → rename `TreeInventory_03_gis_YYYY-MM-DD.zip` → upload to the Drive archive folder. Take a snapshot after every session that changes point locations, and at least weekly during active work.
+3. **Restore on a new computer:** download the zip, extract it to `C:\GIS\TreeInventory\03_gis`, open the `.aprx`.
+4. **Privacy:** raw data includes the `Notes` field, which can carry surveyor names (see `docs/data-dictionary.md`). Share the Drive archive folder with named project members only, not "anyone with the link."
+
 ## Which copy is authoritative?
 
 Once data is loaded into the GIS, **the WGS 84 feature class inside `TreeInventory.gdb`** is the single source of truth. Point locations and attributes are corrected there, and only there (procedure: `gis/arcgis_pro_workflow.md`, Section 4).
@@ -50,34 +55,9 @@ Once data is loaded into the GIS, **the WGS 84 feature class inside `TreeInvento
 | CSV/Excel datasheet (`04_exports`, later `data/exports/`) | The official *published* datasheet, labeled with its export date | Never. Fix the feature class and re-export |
 | Drive zip snapshot | Backup of the authoritative data | Never |
 
-1. A spreadsheet is "official" because it was generated from the feature class on a stated date, not because someone edited it. Put the export date in the file name (for example `TreeInventory_datasheet_2026-11-12.csv`).
+1. A spreadsheet is "official" because it was generated from the feature class on a stated date, not because someone edited it. Put the export date in the file name (`tree_inventory_YYYY-MM-DD.csv`).
 2. Spreadsheets sent back by other people (for example Facilities) are a new input batch (`01_raw` → `02_clean` → `gis/data_integration_checklist.md`). They never replace the feature class.
-3. Public-tier exports leave out the `Notes` field, which can contain surveyor names (`docs/data-dictionary.md`).
-4. Take a snapshot (method above) after every session that changes point locations, and at least weekly during active work.
-
-#### FLAG FOR REMOVEL BELOW
-
-1. **Work locally, archive to Drive.** Never point Google Drive (or OneDrive, or Dropbox) sync at `C:\GIS\TreeInventory\`, and never work from a synced copy of the geodatabase. Esri's support guidance describes locking and corruption problems when ArcGIS Pro works inside cloud-synced folders, and recommends zipping file geodatabases before uploading them ([source](https://support.esri.com/en/technical-article/000025605)). Esri's newer documentation supports OneDrive only with administrator-enabled "protected access," which requires ArcGIS Pro 3.8 or later ([source](https://doc.esri.com/en/arcgis-pro/latest/get-started/use-arcgis-pro-with-onedrive.html)). See `docs/REFERENCES.md`.
-2. **Snapshot method:** close ArcGIS Pro → right-click the `03_gis` folder → **Send to → Compressed (zipped) folder** → rename `TreeInventory_03_gis_YYYY-MM-DD.zip` → upload to the Drive archive folder.
-3. **Restore on a new computer:** download the zip, extract it to `C:\GIS\TreeInventory\03_gis`, open the `.aprx`.
-4. **Privacy:** raw data includes the `Notes` field, which can carry surveyor names (see `docs/data-dictionary.md`). Share the Drive archive folder with named project members only, not "anyone with the link."
-
-## Which copy is authoritative?
-
-The **WGS 84 feature class in `TreeInventory.gdb`** is the single source of truth once data is loaded. Locations and attributes are corrected there only (`gis/arcgis_pro_workflow.md`, Section 4).
-
-| Item | Role | Edited by hand? |
-|---|---|---|
-| `01_raw` originals and legacy mastersheet | Frozen record of what was received | Never |
-| `02_clean` tables | Inputs loaded into, or applied to, the feature class | Only during cleaning, before Pro |
-| Feature class (`03_gis`) | **Authoritative dataset** | In ArcGIS Pro only |
-| UTM Zone 11N copy | Generated from the feature class for QA | Never |
-| Export in `04_exports` (later `data/exports/`) | The published datasheet | Never; fix the feature class and re-export |
-
-1. A spreadsheet is "official" because it was generated from the feature class on a stated date, not because someone edited it.
-2. Spreadsheets sent back by others (for example Facilities) are a new input batch (`gis/data_integration_checklist.md`); they never replace the feature class.
-3. Public exports leave out `Notes`, which can contain surveyor names (`docs/data-dictionary.md`).
-4. Take a zip snapshot after every session that changes point locations.
+3. Public-tier exports leave out the `Notes` and `Surveyor_Name` fields, which can contain surveyor names (`SCHEMA.md`, Data Governance Rules).
 
 ## Reconnecting data sources on a new machine
 
@@ -91,10 +71,4 @@ When you open an `.aprx` on a different computer than the one it was authored on
 
 ## Why the data isn't just committed to git anyway
 
-GitHub hard-blocks individual files over 100MB and recommends repos stay under ~1GB
-for performance -- file geodatabases and raster basemaps exceed past both routinely. Git
-also can't meaningfully diff binary GIS formats, so version history on them wouldn't be
-useful even if size weren't an issue. Git LFS exists for large files, but its free-tier
-quota (about 1GB/month storage and bandwidth) is easily exhausted by GIS data at this
-project's scale -- an institutional server or ArcGIS Online/Portal is the better home
-either way.
+GitHub hard-blocks individual files over 100MB and recommends repos stay under ~1GB for performance -- file geodatabases and raster basemaps exceed past both routinely. Git also can't meaningfully diff binary GIS formats, so version history on them wouldn't be useful even if size weren't an issue. Git LFS exists for large files, but its free-tier quota (about 1GB/month storage and bandwidth) is easily exhausted by GIS data at this project's scale -- an institutional server or ArcGIS Online/Portal is the better home either way.

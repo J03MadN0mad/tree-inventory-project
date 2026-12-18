@@ -13,7 +13,7 @@
   - Added `Imagery_Corrected` to the `Collection_Method` domain.
   - Rewrote **Data Governance Rules**: the WGS 84 feature class is the single authoritative dataset; the mastersheet is a dated export generated from it.
   - Clarified rules for `Tree_ID` import (re-padding), `Tag_ID` (`"None"`), and `New_2025` (fixed label).
-  - `Duplicate_Candidate` is now set by the automated duplicate check in ArcGIS Pro (Find Identical). The ArcPy script that originally set it (`point_validation_toolkit.py`) was discontinued in Dec 2026 due to project time constraints.
+  - `Duplicate_Candidate` is now set by the automated duplicate check in ArcGIS Pro (Find Identical). The ArcPy script that originally set it (`point_validation_toolkit.py`) was **discontinued in Dec 2026 due to project time constraints** and removed from the repo. It was never run against real data and remains in git history; a future project may restore and adapt it at its own discretion (`protocols/point_validation_SOP.md`, Appendix A).
 - **Change from v1 (2026-07-20):** Added `Duplicate_Candidate` to the `Status` domain below -- an automated-QA-only flag (never field-confirmed, never auto-deletes). This formalized what was previously only a recommendation in `data-dictionary.md`.
 
 ---
@@ -25,7 +25,7 @@ This document defines the authoritative schema for this project's campus tree in
 - Field data collection (Arboreal / mobile GIS)
 - Data management (the authoritative feature class, with an Excel/CSV mastersheet exported from it)
 - Spatial analysis (ArcGIS Pro) *## Removed QGIS as that objective will not be fulfilled this cohort.*
-- Web mapping (ArcGIS Online) *## Time-permitting only; see `PROJECT_STATUS.md` for current status*
+- Web mapping (ArcGIS Online) *## Discontinued for this cohort (project time constraint, Dec 2026); see `PROJECT_STATUS.md`*
 - Long-term tree asset management and climate reporting
 
 The schema follows best practices from:
@@ -218,6 +218,7 @@ The schema follows best practices from:
 
   * Automated QA flagged this record as sharing a near-identical location, and/or a duplicate `Tag_ID` (excluding `"None"`), with another record.
   * Set only by desk-based validation (the automated duplicate check in ArcGIS Pro, Find Identical) -- never a field-confirmed state.
+  * *Automation note:* the ArcPy script that originally set this flag is discontinued and archived in git history. A future project may pick it up at its own discretion (`protocols/point_validation_SOP.md`, Appendix A).
   * *CRITICAL*: Requires human review before any deletion. Never auto-removed.
   * As a reminder: it is generally good practice to never delete data that is collected. Even when the data is incorrect (storing bad data ≠ using bad data), it's best to keep it stored somewhere within your private Drive or chosen form of project data storage.
 
@@ -309,6 +310,7 @@ The schema follows best practices from:
 - **Required:** No
 - **Description:** Device or method that produced this point's **current** coordinates. `Imagery_Corrected` means the location was moved after remote verification (`protocols/point_validation_SOP.md` Section 5).
 - **Purpose:** Lets GPS Accuracy Testing (Objective 1) compare device performance, and shows which points were corrected from imagery.
+- **Note:** The Garmin GPSMAP 65s hardware workflow is discontinued for this cohort (`PROJECT_STATUS.md`). `Garmin_GPSMAP_65s` stays in the domain for any data already collected and for a future cohort.
 
 ---
 
